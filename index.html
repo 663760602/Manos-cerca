@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manos Cerca</title>
+<style>
+:root{--ink:#17231f;--muted:#64736c;--green:#176b4a;--mint:#eaf5ef;--line:#e4ebe6;--bg:#f7faf8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px system-ui,-apple-system,Segoe UI,sans-serif}
+header{background:linear-gradient(135deg,#145b40,#27835e);color:white;padding:25px 18px 22px;border-radius:0 0 24px 24px}
+header small{opacity:.85;letter-spacing:.08em;text-transform:uppercase}h1{font-size:29px;margin:6px 0}header p{margin:0;opacity:.92}
+main{max-width:760px;margin:auto;padding:16px}
+.tabs{display:flex;gap:8px;overflow:auto;margin:2px 0 16px}
+.tab,button{border:0;border-radius:12px;padding:11px 14px;font-weight:650;cursor:pointer}
+.tab{background:white;color:var(--muted);border:1px solid var(--line);white-space:nowrap}.tab.active,button.primary{background:var(--green);color:white}
+.panel,.card{background:white;border:1px solid var(--line);border-radius:17px;padding:16px;margin-bottom:13px}
+h2{font-size:19px;margin:0 0 8px}h3{font-size:16px;margin:0 0 5px}
+.muted{color:var(--muted);font-size:14px}.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.category{padding:13px;border:1px solid var(--line);border-radius:14px;background:#fff;text-align:left}
+.category b{display:block;margin-top:5px}.emoji{font-size:24px}
+input,select,textarea{width:100%;padding:12px;border:1px solid #d5e0d9;border-radius:11px;font:inherit;margin:5px 0 12px;background:white}
+label{font-size:13px;font-weight:700;color:#42534a}
+button{background:#eaf5ef;color:var(--green)}button.primary{width:100%;padding:13px}
+.listing{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.price{font-weight:800;color:var(--green);white-space:nowrap}
+.notice{background:#fff7e6;border:1px solid #f1dfb8;padding:12px;border-radius:12px;font-size:13px;color:#6b5425}
+.hidden{display:none!important}.pill{font-size:12px;background:var(--mint);color:var(--green);padding:4px 8px;border-radius:99px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:20px}
+@media(min-width:620px){.grid{grid-template-columns:repeat(3,1fr)}}
+</style></head>
+<body>
+<header><small>Tu comunidad, más cerca</small><h1>Manos Cerca 🤝</h1><p>Encuentra ayuda local o publica tu servicio.</p></header>
+<main>
+<div class="tabs">
+<button class="tab active" data-tab="explorar">Explorar</button>
+<button class="tab" data-tab="publicar">Publicar servicio</button>
+<button class="tab" data-tab="solicitar">Pedir ayuda</button>
+<button class="tab" data-tab="panel">Mi panel</button>
+</div>
+<section id="explorar">
+<div class="panel"><h2>¿Qué necesitas hoy?</h2><p class="muted">Servicios de personas de tu zona. Cambia la localidad para explorar.</p>
+<label>Localidad</label><input id="city" placeholder="Ej. Sacedón, Guadalajara" value="Sacedón y alrededores">
+<div class="grid">
+<button class="category" onclick="filterCat('Limpieza')"><span class="emoji">🧹</span><b>Limpieza</b><span class="muted">Hogar y alojamientos</span></button>
+<button class="category" onclick="filterCat('Jardinería')"><span class="emoji">🌿</span><b>Jardinería</b><span class="muted">Patios y parcelas</span></button>
+<button class="category" onclick="filterCat('Recados')"><span class="emoji">🛍️</span><b>Recados</b><span class="muted">Compras y gestiones</span></button>
+<button class="category" onclick="filterCat('Cuidado')"><span class="emoji">🧑‍🍼</span><b>Cuidados</b><span class="muted">Apoyo no sanitario</span></button>
+<button class="category" onclick="filterCat('Mascotas')"><span class="emoji">🐾</span><b>Mascotas</b><span class="muted">Paseos y visitas</span></button>
+<button class="category" onclick="filterCat('Otros')"><span class="emoji">🛠️</span><b>Otros</b><span class="muted">Pequeños trabajos</span></button>
+</div></div>
+<div class="listing"><h2>Servicios publicados</h2><button onclick="renderListings('')">Ver todos</button></div>
+<div id="listings"></div>
+<p class="notice">Versión inicial de prueba: los anuncios se guardan solo en este dispositivo. Antes de cobrar comisiones o aceptar reservas habrá que añadir cuentas, verificación, condiciones y pagos seguros.</p>
+</section>
+<section id="publicar" class="hidden">
+<div class="panel"><h2>Publica un servicio</h2><p class="muted">Los vecinos podrán contactarte directamente.</p>
+<form id="serviceForm">
+<label>Nombre del servicio</label><input required name="title" placeholder="Ej. Limpieza de apartamentos">
+<label>Categoría</label><select name="category"><option>Limpieza</option><option>Jardinería</option><option>Recados</option><option>Cuidado</option><option>Mascotas</option><option>Otros</option></select>
+<label>Localidad</label><input required name="city" placeholder="Tu pueblo o zona">
+<label>Precio orientativo (€)</label><input required name="price" type="number" min="0" step="1" placeholder="Ej. 15">
+<label>Teléfono o WhatsApp de contacto</label><input required name="contact" type="tel" placeholder="Tu número">
+<label>Descripción</label><textarea name="description" rows="3" placeholder="Explica qué ofreces y cuándo estás disponible"></textarea>
+<button class="primary">Guardar anuncio en este móvil</button></form></div>
+</section>
+<section id="solicitar" class="hidden">
+<div class="panel"><h2>Solicita ayuda</h2><p class="muted">Describe lo que necesitas. En esta versión, la solicitud queda guardada en tu móvil.</p>
+<form id="requestForm">
+<label>¿Qué necesitas?</label><input required name="need" placeholder="Ej. Alguien para cortar el césped">
+<label>Localidad</label><input required name="city" placeholder="Pueblo o zona">
+<label>Presupuesto aproximado (€)</label><input name="budget" type="number" min="0" placeholder="Ej. 40">
+<label>Cómo contactarte (opcional)</label><input name="contact" placeholder="Teléfono o correo">
+<button class="primary">Guardar solicitud</button></form></div>
+</section>
+<section id="panel" class="hidden">
+<div class="panel"><h2>Tu panel</h2><p class="muted">Resumen de esta demostración en este dispositivo.</p><div class="grid">
+<div><span class="muted">Anuncios</span><h2 id="countListings">0</h2></div>
+<div><span class="muted">Solicitudes</span><h2 id="countRequests">0</h2></div>
+<div><span class="muted">Ingresos</span><h2>0 €</h2></div></div>
+<p class="notice">Todavía no hay ingresos automáticos: esta maqueta no cobra ni procesa pagos. El siguiente paso es probarla con usuarios reales y validar el modelo de comisión.</p>
+<button onclick="clearData()">Borrar datos de prueba</button></div>
+</section>
+</main><footer>Manos Cerca · Proyecto piloto independiente</footer>
+<script>
+const $=s=>document.querySelector(s);
+const get=k=>JSON.parse(localStorage.getItem(k)||'[]');
+const set=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+let currentFilter='';
+function showTab(id){document.querySelectorAll('main section').forEach(x=>x.classList.add('hidden'));$('#'+id).classList.remove('hidden');document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.dataset.tab===id));updatePanel();}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+function filterCat(c){currentFilter=c;renderListings(c)}
+function renderListings(cat=''){let items=get('mc_listings');if(cat)items=items.filter(x=>x.category===cat);let box=$('#listings');box.innerHTML='';if(!items.length){box.innerHTML='<div class="card muted">Aún no hay anuncios en esta categoría. ¡Puedes ser la primera persona en publicar!</div>';return}
+items.forEach(x=>{let el=document.createElement('div');el.className='card';el.innerHTML=`<div class="listing"><div><h3></h3><span class="pill"></span><p class="muted"></p><p></p><small class="muted"></small></div><div class="price"></div></div>`;el.querySelector('h3').textContent=x.title;el.querySelector('.pill').textContent=x.category;el.querySelectorAll('p')[0].textContent=x.city;el.querySelectorAll('p')[1].textContent=x.description||'';el.querySelector('small').textContent='Contacto: '+x.contact;el.querySelector('.price').textContent=x.price+' €';box.appendChild(el)})}
+$('#serviceForm').onsubmit=e=>{e.preventDefault();let d=Object.fromEntries(new FormData(e.target));let a=get('mc_listings');a.unshift(d);set('mc_listings',a);e.target.reset();renderListings();showTab('explorar');alert('Anuncio guardado en este dispositivo. Para que otros lo vean, habrá que publicar la app con una base de datos.');};
+$('#requestForm').onsubmit=e=>{e.preventDefault();let a=get('mc_requests');a.unshift(Object.fromEntries(new FormData(e.target)));set('mc_requests',a);e.target.reset();updatePanel();alert('Solicitud guardada en este dispositivo.');};
+function updatePanel(){$('#countListings').textContent=get('mc_listings').length;$('#countRequests').textContent=get('mc_requests').length}
+function clearData(){if(confirm('¿Borrar todos los datos guardados en este dispositivo?')){localStorage.removeItem('mc_listings');localStorage.removeItem('mc_requests');renderListings();updatePanel()}}
+renderListings();updatePanel();
+</script></body></html>
